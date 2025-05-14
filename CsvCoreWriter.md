@@ -1,5 +1,3 @@
-# CsvCoreWriter
-
 The `CsvCoreWriter` allows you to write lists of models into CSV files using custom delimiters, header overrides, and optional header rows.
 
 ## Registering the Service
