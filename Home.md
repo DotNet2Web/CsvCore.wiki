@@ -11,8 +11,11 @@ This library offer a simple yet powerful way to work with CSV files in .NET appl
 
 ### Quick Setup
 
-To install, register the components with your IoC container:
+To install, add the package to you project using the following command: `dotnet add package csvcore` or by using the NuGet package manager in your IDE.
 
-```csharp
+To use, register the components with your IoC container:
+
+_csharp_
+```
 builder.Services.AddScoped<ICsvCoreReader, CsvCoreReader>();
 builder.Services.AddScoped<ICsvCoreWriter, CsvCoreWriter>();
