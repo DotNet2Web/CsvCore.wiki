@@ -1,50 +1,62 @@
 The `CsvCoreReader` lets you read CSV files using a strongly typed approach, supports header mapping, custom delimiters, and data validation.
 
-## Registering the Service
+## Basic usage
 
-```csharp
-builder.Services.AddScoped<ICsvCoreReader, CsvCoreReader>();
+The most basic use of the reader is to use constructor injection, use the field to call the Read method with a model to add your csv data.
+When calling the `.Read<Model>(fullpathtoyourcsvfile)`, we will read the csv file for you and convert all lines into records of your specified type.
+
+The result of the Read method is an IEnumerable of your type. 
+
+Example: `just plain reading the csv file`
+
+_csv_
+```text
+Name;Surname;Birthdate;Email
+Foo;Bar;01/01/2025;foo@bar.com
 ```
 
-## Basic Usage
-
-Here’s how to use the reader in your service:
-
-```csharp
-public class Foo(ICsvCoreReader csvCoreReader)
+_csharp_
+```
+// A model that matches the data.
+public class ResultModel
 {
-    public void ReadWithHeaderAndCustomDelimiter()
-    {
-        var results = csvCoreReader
-            .UseDelimiter(';')
-            .Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv"));
-    }
+    public string Name { get; set; }
+
+    public string Surname { get; set; }
+
+    public string Birthdate { get; set; }
+
+    public string Email { get; set; }
 }
 ```
 
-
-
-## Validation Support
-
-Enable validation using `.Validate()`:
-
-```csharp
-var result = csvCoreReader
-    .Validate()
-    .Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv"));
+_csharp_
+```
+public class Foo(ICsvCoreReader csvCoreReader)
+{
+    public void Read()
+    {
+         var results = csvCoreReader.Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv")); 
+    }    
+}
 ```
 
-Invalid rows will be logged into an `*_errors.csv` file. You can customize the location:
+## Without a header
+When you receive a CSV file without a header record, we need to know about this. Otherwise we will convert the first record into an object and that is something you dont want :)
 
-```csharp
-csvCoreReader.SetErrorPath(@"C:\Temp\Errors");
+Example: `Reading without a header record`
+
+_csv_
+```
+Foo;Bar;01/01/2025;foo@bar.com
 ```
 
-## Pre-checking Validity
-
-```csharp
-var result = csvCoreReader
-    .IsValid<ResultModel>(Path.Combine("AnyPath", "YourFile.csv"));
+_csharp_
 ```
-
-This returns a list of validation errors with row number, property, and message.
+public void ReadWithoutHeaderRecordAndCustomDelimiter()
+{
+    var results = csvCoreReader
+         .WithoutHeader()
+         .Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv")); 
+}
+```
