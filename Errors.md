@@ -1,3 +1,5 @@
+## Basic usage
+
 When using the `Validate()` method on the reader and if there are any errors in the csv file.
 
 The reader then will create a file called `<originalfilename>_errors.csv`.
@@ -6,10 +8,13 @@ The filename will be the same as the original file, but we just add `_errors.csv
 
 By default the errors file will be written at the location were your application is run.
 
+## SetErrorPath
+
+If you want to store the error file on a different location you have to use the `SetErrorPath` method on the reader and provide a path.
+
+Calling the `.SetErrorPath()` without a path it still writes the error file to the same location as the application is run.
 
 Example: `Error file will be written in the same location as the application is run`
-
-If you call the `.SetErrorPath()` without a path it still writes the error file to the same location as the application is run.
 
 _csharp_
 ```
