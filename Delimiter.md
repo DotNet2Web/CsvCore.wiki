@@ -5,7 +5,7 @@ Csv files are based on a delimiter, normally you can depend on the system settin
 When the provided csv file delimiter matches the system delimiter simply call the read method on the reader.
 CsvCore will determine what the system delimiter is and will use that for reading.
 
-## Example:
+### Example:
 
 ```csharp
 public class Foo(ICsvCoreReader csvCoreReader)
