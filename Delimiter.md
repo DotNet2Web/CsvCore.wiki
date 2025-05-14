@@ -1,5 +1,3 @@
-## Delimiters
-
 Csv files are based on a delimiter, normally you can depend on the system settings for the delimiter. 
 
 When the provided csv file delimiter matches the system delimiter simply call the read method on the reader.
@@ -19,7 +17,7 @@ public class Foo(ICsvCoreReader csvCoreReader)
 
 When the csv file uses a delimiter other then the systems default, it is possible to tell the reader which delimiter to use by calling the `.UseDelimiter` method. 
 
-## Example:
+### Example:
 
 ```csharp
 public class Foo(ICsvCoreReader csvCoreReader)
