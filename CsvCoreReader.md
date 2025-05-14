@@ -1,5 +1,3 @@
-# CsvCoreReader
-
 The `CsvCoreReader` lets you read CSV files using a strongly typed approach, supports header mapping, custom delimiters, and data validation.
 
 ## Registering the Service
