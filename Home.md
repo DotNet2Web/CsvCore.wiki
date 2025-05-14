@@ -1,4 +1,4 @@
-# CsvCore the only csv handling package you'll ever need
+CsvCore the only csv handling package you'll ever need
 
 Welcome to the documentation for the `CsvCoreReader` and `CsvCoreWriter` utilities provided by DotNet2Web.
 
