@@ -5,6 +5,11 @@ The `CsvCoreReader` lets you read CSV files using a strongly typed approach, sup
 The most basic use of the reader is to use constructor injection, use the field to call the Read method with a model to add your csv data.
 When calling the `.Read<Model>(fullpathtoyourcsvfile)`, we will read the csv file for you and convert all lines into records of your specified type.
 
+By default we wont validate your data, see the validation chapter in this wiki.
+
+**A little note:**
+- _If you have a non-nullable dateonly / datetime property in your model, and the csv file contains a null value, the reader will set these properties to their MinValues._
+
 The result of the Read method is an IEnumerable of your type. 
 
 Example: `just plain reading the csv file`
