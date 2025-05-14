@@ -22,40 +22,7 @@ public class Foo(ICsvCoreReader csvCoreReader)
 }
 ```
 
-## Model Mapping
 
-Your model should align with the CSV structure:
-
-```csharp
-public class ResultModel
-{
-    public string Name { get; set; }
-    public string Surname { get; set; }
-    public string Birthdate { get; set; }
-    public string Email { get; set; }
-}
-```
-
-## Custom Mapping with Header Attributes
-
-Use the `[Header(position)]` attribute for columns that don't match your model's order:
-
-```csharp
-public class NotMatchingPersonModel
-{
-    [Header(2)]
-    public string Name { get; set; }
-
-    [Header(1)]
-    public string Surname { get; set; }
-
-    [Header(3)]
-    public DateOnly BirthDate { get; set; }
-
-    [Header(4)]
-    public string Email { get; set; }
-}
-```
 
 ## Validation Support
 
