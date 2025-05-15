@@ -1,29 +1,28 @@
-The `CsvCoreWriter` allows you to write lists of models into CSV files using custom delimiters, header overrides, and optional header rows.
+The `CsvCoreWriter` lets you write CSV files using a strongly typed approach, supports header mapping and even setting a custom delimiter.
 
-## Registering the Service
+## Usage
 
-```csharp
-builder.Services.AddScoped<ICsvCoreWriter, CsvCoreWriter>();
+There are two ways to use the `CsvCoreWriter`:
+1. **Constructor Injection**: You can use the `CsvCoreWriter` directly by passing the `ICsvCoreWriter` interface as parameter into the constructor.
+2. **Initialize**: Create an instance of the writer and use this (not preffered!).
+
+## Methods
+
+### UseDelimiter
+
+Csv files are based on a delimiter, normally you can use the system settings for the delimiter to write.
+In case you need to use a different delimiter, you can use the `UseDelimiter` method to set a custom delimiter.
+
+|              | Description                    |
+|--------------|--------------------------------|
+| Parameters   | char                           |
+| Returns      | void                           |
+| Usage        | `csvCoreWriter.UseDelimiter()` |
+
+Example: `Using a custom delimiter`
+
 ```
-
-## Writing CSV Files
-
-Define a model:
-
-```csharp
-public class PersonModel
-{
-    public string Name { get; set; }
-    public string Surname { get; set; }
-    public string Birthdate { get; set; }
-    public string Email { get; set; }
-}
-```
-
-Example usage:
-
-```csharp
-var records = new List<PersonModel>
+var records = new List<ResultModel>
 {
     new()
     {
@@ -34,42 +33,110 @@ var records = new List<PersonModel>
     }
 };
 
-csvCoreWriter.Write(Path.Combine("AnyPath", "YourFile.csv"), records);
+csvWriter
+    .UseDelimiter('|')
+    .Write(Path.Combine("AnyPath", "YourFile.csv"), records);
 ```
 
-## Customizing Output
+### WithoutHeader
 
-Use a custom delimiter and remove the header:
+When you want to write a CSV file without a header record, you should use the `WithoutHeader` method on the writer.
 
-```csharp
-csvCoreWriter
-    .UseDelimiter(';')
-    .WithoutHeader()
-    .Write<ResultModel>(Path.Combine("AnyLocation", "YourFile.csv"), records);
+|              | Description                        |
+|--------------|------------------------------------|
+| Parameters   |                                |
+| Returns      | void                           |
+| Usage        | `csvCoreReader.WithoutHeader()` |
+
+Example: `Writing without a header record`
+
+_csharp_
 ```
-
-## Header Attributes for Custom Column Names
-
-```csharp
-public class NotMatchingPersonModel
+var records = new List<ResultModel>
 {
-    [Header(1, "First_Name")]
+    new()
+    {
+        Name = "Foo",
+        Surname = "Bar",
+        BirthDate = new DateOnly(2025, 04, 16),
+        Email = "foo@bar.nl"
+    }
+};
+
+csvWriter
+    .WithoutHeader()
+    .Write(Path.Combine("AnyPath", "YourFile.csv"), records);
+```
+_csv - output_
+```
+Foo;Bar;01/01/2025;foo@bar.com
+```
+
+### Write
+The most basic use of the writer is to use constructor injection, use the field to call the Write method. 
+When you call the Write method, you need to pass the full path to the csv file and a list of your model.
+
+As told earlier, by default we won't validate your data, see the validation chapter in this wiki. 
+If you have specified a non-nullable dateonly / datetime property in your model, and the csv file contains a null value for that property, the reader will set these properties to their MinValues.
+
+|              | Description                                                                                |
+|--------------|--------------------------------------------------------------------------------------------|
+| Parameters   | string the full path to the csv.<br/> List\<T\> the records you want to be in the csv file |
+| Returns      | void                                                                                       |
+| Usage        | `csvCoreWriter.Write(Path.Combine("AnyPath", "YourFile.csv"), new List\<T\>())`            |
+
+Example: `Writes the input models to the csv file`
+
+_csharp_
+```
+var records = new List<ResultModel>
+{
+    new()
+    {
+        Name = "Foo",
+        Surname = "Bar",
+        BirthDate = new DateOnly(2025, 04, 16),
+        Email = "foo@bar.nl"
+    }
+};
+
+csvWriter
+    .Write(Path.Combine("AnyPath", "YourFile.csv"), records);
+```
+
+_csv - output_
+```
+Name;Surname;Birthdate;Email
+Foo;Bar;01/01/2025;foo@bar.com
+```
+
+## Mapping
+If you create a model, you can use the properties in your model to map the column names in you csv file.
+By default, the writer will use the property names in your model to create the header record in the csv file.
+If you want to use a different name for the header record, you can use the `[Header]` attribute.
+
+Example: `Model that contains different property names`
+
+_csharp_
+```
+public class CsvCustomHeaderModel
+{
+    [Header(0, "Firstname")]
     public string Name { get; set; }
 
-    [Header(2, "Family Name")]
+    [Header(1, "family_name")]
     public string Surname { get; set; }
 
-    [Header(3, "DateOfBirth")]
+    [Header(2, "dateOfBirth")]
     public DateOnly BirthDate { get; set; }
 
-    [Header(4, "Contact Email")]
+    [Header(3, "email contact")]
     public string Email { get; set; }
 }
 ```
 
-This will write headers like:
+_csv - output_
 ```
-First_Name;Family Name;DateOfBirth;Contact Email
+Firstname;family_name;dateOfBirth;email contact
+Foo;Bar;01/01/2025;foo@bar.com
 ```
-
-Simple and elegant!
