@@ -1,6 +1,161 @@
 The `CsvCoreReader` lets you read CSV files using a strongly typed approach, supports header mapping, custom delimiters, and data validation.
 
-## Basic usage
+## Methods
+
+### UseDelimiter
+
+Csv files are based on a delimiter, normally you can depend on the system settings for the delimiter.
+In case you need to use a different delimiter, you can use the `UseDelimiter` method to set a custom delimiter.
+
+|              | Description |
+|--------------|------------|
+| Parameters   | char       |
+| Returns      | void       |
+| Usage        | `csvCoreReader.UseDelimiter(';')` |
+
+Example: `Using a custom delimiter`
+
+```
+var results = csvCoreReader
+    .UseDelimiter(';')
+    .Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv"));
+```
+
+### WithoutHeader
+
+When you receive a CSV file without a header record, we need to know about this.
+By default, we will assume that the first record is a header record. 
+So if not tell us, and we will read the file without a header record.
+
+|              | Description                        |
+|--------------|------------------------------------|
+| Parameters   |                                |
+| Returns      | void                           |
+| Usage        | `csvCoreReader.WithoutHeader()` |
+
+Example: `Reading without a header record`
+
+_csv_
+```
+Foo;Bar;01/01/2025;foo@bar.com
+```
+
+_csharp_
+```
+var results = csvCoreReader
+     .WithoutHeader()
+     .Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv")); 
+```
+
+### Validate
+
+By default, CsvCoreReader won't validate your data. We read your data, add it to a list of your result model and we are done.
+Any validation with that result you can do it on your own, you know best what to do with it.
+But if you want us to validate the data in the CSV file and only add success records to the list of result models you can.
+If you want the error file to be stored in the same location as the application is running, you can use the `Validate` method without any parameters.
+If you want to store the error file in a different location, you can use the `Validate` method with a string parameter.
+
+|              | Description                                      |
+|--------------|--------------------------------------------------|
+| Parameters   | optional path were to store the error file |
+| Returns      | void                                             |
+| Usage        | `csvCoreReader.Validate()`                       |
+
+Example: `Enable validation, without a custom error path`
+
+_csharp_
+```
+var result = csvCoreReader
+    .Validate()
+    .Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv"));
+```
+
+Example: `Enable validation, with a custom error path`
+
+_csharp_
+```
+var result = csvCoreReader
+    .Validate(@"C:\Temp\Errors")
+    .Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv"));
+```
+
+### SetDateTimeFormat
+
+If you have a dateonly or datetime property in your model, and the csv file contains a date in a different format than the system settings, 
+you can use the `SetDateTimeFormat` method to set the format of the date.
+
+|              | Description                          |
+|--------------|--------------------------------------|
+| Parameters   | string the date (or datetime) format |
+| Returns      | void                                 |
+| Usage        | `csvCoreReader.SetDateTimeFormat()`  |
+
+Example: `Set the date format in yearmonthday format`
+
+_csv_
+```
+Name;Surname;Birthdate;Email
+Foo;Bar;20250726;foo@bar.com
+```
+
+_csharp_
+```
+var result = csvCoreReader
+    .SetDateTimeFormat("yyyyMMdd")
+    .Read<PersonCreatedModel>(Path.Combine("AnyPath", "YourFile.csv"));
+```
+
+### Read
+The most basic use of the reader is to use constructor injection, use the field to call the Read method with a model to add your csv data.
+When calling the `.Read<Model>(fullpathtoyourcsvfile)`, we will read the csv file for you and convert all lines into records of your specified type.
+
+As told earlier, by default we won't validate your data, see the validation chapter in this wiki. 
+If you have specified a non-nullable dateonly / datetime property in your model, and the csv file contains a null value for that property, the reader will set these properties to their MinValues.
+
+|              | Description                                                                |
+|--------------|----------------------------------------------------------------------------|
+| Parameters   | string the full path to the csv                                            |
+| Returns      | IEnumerable\<T\>                                                          |
+| Usage        | `csvCoreReader.Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv"))` |
+
+Example: `Reads the csv file and converts it to a list of your model`
+
+_csv_
+```
+Name;Surname;Birthdate;Email
+Foo;Bar;01/01/2025;foo@bar.com
+```
+
+_csharp_
+```
+public class ResultModel
+{
+    public string Name { get; set; }
+
+    public string Surname { get; set; }
+
+    public string Birthdate { get; set; }
+
+    public string Email { get; set; }
+}
+```
+
+_csharp_
+```
+var result = csvCoreReader
+    .Read<PersonModel>(Path.Combine("AnyPath", "YourFile.csv"));
+```
+
+
+
+
+
+
+
+
+
+
+
 
 The most basic use of the reader is to use constructor injection, use the field to call the Read method with a model to add your csv data.
 When calling the `.Read<Model>(fullpathtoyourcsvfile)`, we will read the csv file for you and convert all lines into records of your specified type.
@@ -10,7 +165,7 @@ By default we wont validate your data, see the validation chapter in this wiki.
 **A little note:**
 - _If you have a non-nullable dateonly / datetime property in your model, and the csv file contains a null value, the reader will set these properties to their MinValues._
 
-The result of the Read method is an IEnumerable of your type. 
+The result of the Read method is an IEnumerable of your type.
 
 Example: `just plain reading the csv file`
 
@@ -43,25 +198,5 @@ public class Foo(ICsvCoreReader csvCoreReader)
     {
          var results = csvCoreReader.Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv")); 
     }    
-}
-```
-
-## Without a header
-When you receive a CSV file without a header record, we need to know about this. Otherwise we will convert the first record into an object and that is something you dont want :)
-
-Example: `Reading without a header record`
-
-_csv_
-```
-Foo;Bar;01/01/2025;foo@bar.com
-```
-
-_csharp_
-```
-public void ReadWithoutHeaderRecordAndCustomDelimiter()
-{
-    var results = csvCoreReader
-         .WithoutHeader()
-         .Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv")); 
 }
 ```
