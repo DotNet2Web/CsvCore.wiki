@@ -1,5 +1,11 @@
 The `CsvCoreReader` lets you read CSV files using a strongly typed approach, supports header mapping, custom delimiters, and data validation.
 
+## Usage
+
+There are two ways to use the `CsvCoreReader`:
+1. **Constructor Injection**: You can use the `CsvCoreReader` directly by passing the `ICsvCoreReader` interface as parameter into the constructor.
+2. **Initialize**: Create an instance of the reader and use this (not preffered!).
+
 ## Methods
 
 ### UseDelimiter
