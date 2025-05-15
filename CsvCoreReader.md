@@ -146,57 +146,92 @@ var result = csvCoreReader
     .Read<PersonModel>(Path.Combine("AnyPath", "YourFile.csv"));
 ```
 
+## Mapping
 
+In the most ideal world the content of the csv file will match the target model.
+If that is the case simply create a class (model) that will match the csv content.
 
-
-
-
-
-
-
-
-
-
-The most basic use of the reader is to use constructor injection, use the field to call the Read method with a model to add your csv data.
-When calling the `.Read<Model>(fullpathtoyourcsvfile)`, we will read the csv file for you and convert all lines into records of your specified type.
-
-By default we wont validate your data, see the validation chapter in this wiki.
-
-**A little note:**
-- _If you have a non-nullable dateonly / datetime property in your model, and the csv file contains a null value, the reader will set these properties to their MinValues._
-
-The result of the Read method is an IEnumerable of your type.
-
-Example: `just plain reading the csv file`
+Example: `Result model that matches the csv content`
 
 _csv_
-```text
+```
 Name;Surname;Birthdate;Email
 Foo;Bar;01/01/2025;foo@bar.com
 ```
 
 _csharp_
 ```
-// A model that matches the data.
 public class ResultModel
 {
     public string Name { get; set; }
-
     public string Surname { get; set; }
-
     public string Birthdate { get; set; }
-
     public string Email { get; set; }
 }
 ```
 
+### Mapping with the Header attribute position
+
+Sometimes, in my experience always, you'll receive a csv were the column order does not match the order in your result model.
+For those situations we created the `[Header]` attribute.
+
+When the columns in your csv don't match the model's order, use the `[Header(position)]`:
+
+Example: `Set the column index on the correct property`
+
+_csv_
+```
+Surname;Name;Birthdate;Email
+Bar;Foo;01/01/2025;foo@bar.com
+```
+
 _csharp_
 ```
-public class Foo(ICsvCoreReader csvCoreReader)
+public class NotMatchingPersonModel
 {
-    public void Read()
-    {
-         var results = csvCoreReader.Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv")); 
-    }    
+    [Header(2)]
+    public string Name { get; set; }
+
+    [Header(1)]
+    public string Surname { get; set; }
+
+    [Header(3)]
+    public DateOnly BirthDate { get; set; }
+
+    [Header(4)]
+    public string Email { get; set; }
+}
+```
+
+## Mapping with the Header attribute position and different column names
+
+It can happen that you receive a csv file were the column names in the header record are different then the property names in your model.
+This is were the `header` attribute will come to the rescue again.
+
+When the column names in your csv don't match the model's property names, use the `[Header(position, name)]`:
+
+Example: `Set the column name on the correct property`
+
+_csv_
+```
+First_Name;Family_Name;Date_Of_Birth;Contact_Email
+Foo;Bar;01/01/2025;foo@bar.com
+```
+
+_csharp_
+```
+public class PersonCustomNames
+{
+    [Header(1, "First_Name")]
+    public string Name { get; set; }
+
+    [Header(2, "Family_Name")]
+    public string Surname { get; set; }
+
+    [Header(3, "Date_Of_Birth")]
+    public DateOnly BirthDate { get; set; }
+
+    [Header(4, "Contact_Email")]
+    public string Email { get; set; }
 }
 ```
