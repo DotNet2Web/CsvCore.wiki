@@ -203,7 +203,7 @@ public class NotMatchingPersonModel
 }
 ```
 
-## Mapping with the Header attribute position and different column names
+### Mapping with the Header attribute position and different column names
 
 It can happen that you receive a csv file were the column names in the header record are different then the property names in your model.
 This is were the `header` attribute will come to the rescue again.
