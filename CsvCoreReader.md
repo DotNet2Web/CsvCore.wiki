@@ -14,9 +14,9 @@ Csv files are based on a delimiter, normally you can depend on the system settin
 In case you need to use a different delimiter, you can use the `UseDelimiter` method to set a custom delimiter.
 
 |              | Description |
-|--------------|------------|
-| Parameters   | char       |
-| Returns      | void       |
+|--------------|-------------|
+| Parameters   | char        |
+| Returns      | void        |
 | Usage        | `csvCoreReader.UseDelimiter(';')` |
 
 Example: `Using a custom delimiter`
