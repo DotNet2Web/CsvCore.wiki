@@ -72,7 +72,7 @@ _csv - output_
 Foo;Bar;01/01/2025;foo@bar.com
 ```
 
-### Write
+### Write / WriteAsync
 The most basic use of the writer is to use constructor injection, use the field to call the Write method. 
 When you call the Write method, you need to pass the full path to the csv file and a list of your model.
 
@@ -84,6 +84,7 @@ If you have specified a non-nullable dateonly / datetime property in your model,
 | Parameters   | string the full path to the csv.<br/> List\<T\> the records you want to be in the csv file |
 | Returns      | void                                                                                       |
 | Usage        | `csvCoreWriter.Write(Path.Combine("AnyPath", "YourFile.csv"), new List\<T\>())`            |
+| Async Usage  | `await csvCoreWriter.WriteAsync(Path.Combine("AnyPath", "YourFile.csv"), new List\<T\>())` |
 
 Example: `Writes the input models to the csv file`
 
@@ -102,6 +103,25 @@ var records = new List<ResultModel>
 
 csvWriter
     .Write(Path.Combine("AnyPath", "YourFile.csv"), records);
+```
+
+Example: `Writes the input models asynchronized to the csv file`
+
+_csharp_
+```
+var records = new List<ResultModel>
+{
+    new()
+    {
+        Name = "Foo",
+        Surname = "Bar",
+        BirthDate = new DateOnly(2025, 04, 16),
+        Email = "foo@bar.nl"
+    }
+};
+
+await csvWriter
+    .WriteAsync(Path.Combine("AnyPath", "YourFile.csv"), records);
 ```
 
 _csv - output_
