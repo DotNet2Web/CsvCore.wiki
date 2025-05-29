@@ -124,6 +124,7 @@ If you have specified a non-nullable dateonly / datetime property in your model,
 | Returns      | IEnumerable\<T\>                                                          |
 | Usage        | `csvCoreReader.Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv"))` |
 | Async Usage  | `await csvCoreReader.ReadAsync<ResultModel>(Path.Combine("AnyPath", "YourFile.csv"))` |
+
 Example: `Reads the csv file and converts it to a list of your model`
 
 _csv_
@@ -151,6 +152,8 @@ _csharp_
 var result = csvCoreReader
     .Read<PersonModel>(Path.Combine("AnyPath", "YourFile.csv"));
 ```
+
+Example: `Reads the csv file asynchronized and converts it to a list of your model`
 
 _csharp_
 ```
@@ -194,18 +197,27 @@ If the table is empty we insert all records directly into the table. If there ar
 | Parameters   | DbContext   |
 | Returns      | void        |
 | Usage        | `csvCoreReader.Persist<Entity>(Path.Combine("AnyPath", "YourFile.csv"))` |
-| Usage        | `await csvCoreReader.PersistAsync<Entity>(Path.Combine("AnyPath", "YourFile.csv"))` |
+| Async Usage  | `await csvCoreReader.PersistAsync<Entity>(Path.Combine("AnyPath", "YourFile.csv"))` |
 
-Example: `Setting the database context`
+Example: `Setting the database context and persist the result into the table`
 
 ```
 var dbContext = new YourDbContext();
 
-await reader
-        .UseDbContext(dbContext)
-        .Persist<Employee>(Path.Combine("AnyPath", "YourFile.csv"));
+reader
+   .UseDbContext(dbContext)
+   .Persist<Employee>(Path.Combine("AnyPath", "YourFile.csv"));
 ```
 
+Example: `Setting the database context and persist the result asynchronized into the table`
+
+```
+var dbContext = new YourDbContext();
+
+reader
+   .UseDbContext(dbContext)
+   .Persist<Employee>(Path.Combine("AnyPath", "YourFile.csv"));
+```
 ## Mapping
 
 In the most ideal world the content of the csv file will match the target model.
