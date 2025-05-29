@@ -112,7 +112,7 @@ var result = csvCoreReader
 ```
 
 ### Read / ReadAsync
-The most basic use of the reader is to use constructor injection, use the field to call the Read method with a model to add your csv data.
+The most basic use of the reader is to use constructor injection, use the field to call the `Read` or `ReadAsync` method with a model to add your csv data.
 When calling the `.Read<Model>(fullpathtoyourcsvfile)`, we will read the csv file for you and convert all lines into records of your specified type.
 
 As told earlier, by default we won't validate your data, see the validation chapter in this wiki. 
@@ -186,7 +186,7 @@ await reader
 
 ### Persist / PersistAsync
 
-When you set the DbContext by using the UseDbContext, you now can call the `Persist` method on the reader. 
+When you set the DbContext by using the UseDbContext, you now can call the `Persist` or the `PersistAsync` method on the reader. 
 Provide the entity that stores the records and let CsvCore do the rest.
 
 Again its an experimental feature, we only support adding new records.
