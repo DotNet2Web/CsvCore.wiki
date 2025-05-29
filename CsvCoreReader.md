@@ -111,7 +111,7 @@ var result = csvCoreReader
     .Read<PersonCreatedModel>(Path.Combine("AnyPath", "YourFile.csv"));
 ```
 
-### Read
+### Read / ReadAsync
 The most basic use of the reader is to use constructor injection, use the field to call the Read method with a model to add your csv data.
 When calling the `.Read<Model>(fullpathtoyourcsvfile)`, we will read the csv file for you and convert all lines into records of your specified type.
 
@@ -123,7 +123,7 @@ If you have specified a non-nullable dateonly / datetime property in your model,
 | Parameters   | string the full path to the csv                                            |
 | Returns      | IEnumerable\<T\>                                                          |
 | Usage        | `csvCoreReader.Read<ResultModel>(Path.Combine("AnyPath", "YourFile.csv"))` |
-
+| Async Usage  | `await csvCoreReader.ReadAsync<ResultModel>(Path.Combine("AnyPath", "YourFile.csv"))` |
 Example: `Reads the csv file and converts it to a list of your model`
 
 _csv_
@@ -152,6 +152,12 @@ var result = csvCoreReader
     .Read<PersonModel>(Path.Combine("AnyPath", "YourFile.csv"));
 ```
 
+_csharp_
+```
+var result = await csvCoreReader
+    .ReadAsync<PersonModel>(Path.Combine("AnyPath", "YourFile.csv"));
+```
+
 ### UseDbContext
 
 This is an experimental feature, we thought how about reading the csv file and insert those records directly into a database table.
@@ -175,7 +181,7 @@ await reader
         .Persist<Employee>(Path.Combine("AnyPath", "YourFile.csv"));
 ```
 
-### Persist
+### Persist / PersistAsync
 
 When you set the DbContext by using the UseDbContext, you now can call the `Persist` method on the reader. 
 Provide the entity that stores the records and let CsvCore do the rest.
@@ -188,6 +194,7 @@ If the table is empty we insert all records directly into the table. If there ar
 | Parameters   | DbContext   |
 | Returns      | void        |
 | Usage        | `csvCoreReader.Persist<Entity>(Path.Combine("AnyPath", "YourFile.csv"))` |
+| Usage        | `await csvCoreReader.PersistAsync<Entity>(Path.Combine("AnyPath", "YourFile.csv"))` |
 
 Example: `Setting the database context`
 
