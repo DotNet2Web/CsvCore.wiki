@@ -161,63 +161,6 @@ var result = await csvCoreReader
     .ReadAsync<PersonModel>(Path.Combine("AnyPath", "YourFile.csv"));
 ```
 
-### UseDbContext
-
-This is an experimental feature, we thought how about reading the csv file and insert those records directly into a database table.
-So lets do a little experiment. We only support Entity Framework for now just to see how things work out.
-
-When you want to read the csv file and insert those records directly in a table, tell us what your databasecontext is by using this method.
-
-|              | Description |
-|--------------|-------------|
-| Parameters   | DbContext   |
-| Returns      | void        |
-| Usage        | `csvCoreReader.UseDbContext(yourDbContext)` |
-
-Example: `Setting the database context`
-
-```
-var dbContext = new YourDbContext();
-
-await reader
-        .UseDbContext(dbContext)
-        .Persist<Employee>(Path.Combine("AnyPath", "YourFile.csv"));
-```
-
-### Persist / PersistAsync
-
-When you set the DbContext by using the UseDbContext, you now can call the `Persist` or the `PersistAsync` method on the reader. 
-Provide the entity that stores the records and let CsvCore do the rest.
-
-Again its an experimental feature, we only support adding new records.
-If the table is empty we insert all records directly into the table. If there are already some records in it we will figure out which one to add and which one we skip.
-
-|              | Description |
-|--------------|-------------|
-| Parameters   | DbContext   |
-| Returns      | void        |
-| Usage        | `csvCoreReader.Persist<Entity>(Path.Combine("AnyPath", "YourFile.csv"))` |
-| Async Usage  | `await csvCoreReader.PersistAsync<Entity>(Path.Combine("AnyPath", "YourFile.csv"))` |
-
-Example: `Setting the database context and persist the result into the table`
-
-```
-var dbContext = new YourDbContext();
-
-reader
-   .UseDbContext(dbContext)
-   .Persist<Employee>(Path.Combine("AnyPath", "YourFile.csv"));
-```
-
-Example: `Setting the database context and persist the result asynchronized into the table`
-
-```
-var dbContext = new YourDbContext();
-
-reader
-   .UseDbContext(dbContext)
-   .Persist<Employee>(Path.Combine("AnyPath", "YourFile.csv"));
-```
 ## Mapping
 
 In the most ideal world the content of the csv file will match the target model.
